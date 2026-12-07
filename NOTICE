@@ -1,0 +1,38 @@
+This repository packages AutoClip for Railway.
+
+AutoClip (https://github.com/zhouxiaoka/autoclip) is Copyright (c) 2024
+AutoClip Team and licensed under the MIT License. The image builds the pinned
+release from source; its license is installed at
+/usr/share/doc/autoclip-railway/AutoClip-LICENSE.
+
+Changes made to the AutoClip source (scripts/prepare-source.sh):
+
+  * The bundled example project's media is removed: a 9-minute excerpt of a
+    third-party YouTube interview (backend/assets/example/source.mp4), its
+    transcript (source.srt) and a frame from it used as cover (cover.jpg).
+    They are not covered by AutoClip's MIT license. The cover is replaced by a
+    plain placeholder (assets/example-cover.jpg) because the web build imports
+    it; without the video, the app does not offer the example project.
+  * Nothing else is changed. The web app's small style-preview thumbnails are
+    shipped as AutoClip publishes them.
+
+Third-party components in the image:
+
+  * Fonts bundled by AutoClip (Anton, Barlow Condensed, Noto Sans SC,
+    Press Start 2P) are under the SIL Open Font License 1.1; their license
+    files are in /app/backend/assets/fonts.
+  * Caddy (https://caddyserver.com) is licensed under the Apache License,
+    Version 2.0; its license is installed at /usr/share/doc/caddy/LICENSE.
+  * Valkey (https://valkey.io), the job queue's broker, is licensed under the
+    BSD 3-Clause License; it comes from the Debian package valkey-server, whose
+    copyright file is at /usr/share/doc/valkey-server/copyright.
+  * FFmpeg comes from the Debian package ffmpeg; see
+    /usr/share/doc/ffmpeg/copyright.
+
+The packaging in this repository (Dockerfile, scripts, Caddyfile, entrypoint)
+is licensed under the MIT License; see LICENSE. The icon is AutoClip's own
+logo, from its MIT-licensed repository.
+
+This template is community-maintained. It is not affiliated with or endorsed
+by the AutoClip project. OpusClip is named only to describe what AutoClip is
+an alternative to.

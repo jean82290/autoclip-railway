@@ -1,0 +1,70 @@
+# Public front door for AutoClip.
+#
+# AutoClip has no login of its own: anyone who can reach it can read the API
+# keys saved in its settings and start jobs on your bill. Here AutoClip listens
+# on 127.0.0.1 only, and Caddy is the one thing Railway can reach:
+#
+#   /healthz        health check, no login
+#   everything else the web app, its API (/api/*) and the API docs (/docs),
+#                   open to any one of:
+#                     - the session cookie set after a successful login
+#                     - the API key, as "x-api-key: <key>" or
+#                       "Authorization: Bearer <key>" (n8n, Make, scripts)
+#                     - HTTP basic auth with the web login (the browser prompt)
+#
+# After a successful login the browser also gets a session cookie: Safari does
+# not send basic-auth credentials when it opens a WebSocket, and the cookie
+# also covers the video previews the page loads.
+#
+# The entrypoint sets the {$...} variables.
+{
+	admin off
+	auto_https off
+	persist_config off
+	log {
+		level WARN
+	}
+}
+
+(autoclip) {
+	reverse_proxy 127.0.0.1:{$AUTOCLIP_INTERNAL_PORT} {
+		# Visitors reach Railway over HTTPS; tell AutoClip so the redirects
+		# it builds keep the https scheme.
+		header_up X-Forwarded-Proto {$AUTOCLIP_PUBLIC_SCHEME}
+		# The login and the key stop here; AutoClip never sees them.
+		header_up -Authorization
+		header_up -X-Api-Key
+	}
+}
+
+:{$PORT} {
+	header -Server
+
+	handle /healthz {
+		rewrite * /api/v1/health/
+		import autoclip
+	}
+
+	@session header_regexp Cookie (^|;\s*)autoclip_session={$AUTOCLIP_SESSION_TOKEN}(;|$)
+	handle @session {
+		import autoclip
+	}
+
+	@apikey header X-Api-Key {$AUTOCLIP_ACCESS_KEY}
+	handle @apikey {
+		import autoclip
+	}
+
+	@bearer header Authorization "Bearer {$AUTOCLIP_ACCESS_KEY}"
+	handle @bearer {
+		import autoclip
+	}
+
+	handle {
+		basic_auth {
+			{$AUTOCLIP_WEBUI_USERNAME} {$AUTOCLIP_WEBUI_PASSWORD_HASH}
+		}
+		header +Set-Cookie "autoclip_session={$AUTOCLIP_SESSION_TOKEN}; Path=/; Max-Age=2592000; HttpOnly; SameSite=Lax{$AUTOCLIP_COOKIE_SECURE}"
+		import autoclip
+	}
+}
