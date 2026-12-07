@@ -77,7 +77,7 @@ From another service in the same Railway project (n8n, for example), use the pri
 
 ## How it is built
 
-- `Dockerfile` downloads the pinned AutoClip release by commit, runs `scripts/prepare-source.sh` on it (which removes the third-party example media and fails the build if the release layout changed), builds the web app with upstream's own lock file, and installs the Python dependencies pinned by upstream's `requirements.txt`.
+- `Dockerfile` downloads the pinned AutoClip release by commit, runs `scripts/prepare-source.sh` on it (which removes the third-party example media and the web app's buttons that opened it, and fails the build if the release layout changed), builds the web app with upstream's own lock file, and installs the Python dependencies pinned by upstream's `requirements.txt`.
 - `entrypoint.sh` fixes the volume's ownership, drops root, resolves the login and the access key, and supervises five processes: Valkey, the AutoClip app (FastAPI), its Celery worker and Celery beat, and Caddy. If one stops, the container stops and Railway restarts it.
 - `Caddyfile` is the only public listener. Everything else listens on `127.0.0.1`.
 - `scripts/smoke-test.sh <url> <webui-password> <access-key>` checks a deployment's login, cookie, key and origin protection from your computer, without making clips.
